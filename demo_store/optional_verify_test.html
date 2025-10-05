@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Optional Verify Test - Relay SDK</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .accent-bg {
+            background-color: #3b82f6;
+        }
+
+        .accent-text {
+            color: #3b82f6;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-50 min-h-screen">
+    <div class="max-w-2xl mx-auto py-12 px-4">
+        <div class="bg-white rounded-xl shadow-lg p-8">
+            <h1 class="text-3xl font-bold text-gray-900 mb-6">Optional Verify Test</h1>
+            <p class="text-gray-600 mb-8">
+                This page tests the optional verification functionality.
+                Try different amounts to see different verification behaviors.
+            </p>
+
+            <!-- Test Form -->
+            <form id="test-form" class="space-y-6">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Amount</label>
+                    <select id="amount-select"
+                        class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                        <option value="100">$100 (no_verify - should allow directly)</option>
+                        <option value="300" selected>$300 (optional_verify - should show choice)</option>
+                        <option value="500">$500 (optional_verify - should show choice)</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Card Number</label>
+                    <input type="text" id="card-number" placeholder="1234 5678 9012 3456"
+                        class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Cardholder Name</label>
+                    <input type="text" id="cardholder-name" placeholder="John Doe"
+                        class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Expiry</label>
+                        <input type="text" id="card-expiry" placeholder="MM/YY"
+                            class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">CVC</label>
+                        <input type="text" id="card-cvc" placeholder="123"
+                            class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                    </div>
+                </div>
+
+                <button type="submit" id="test-button"
+                    class="w-full accent-bg text-white font-semibold py-4 rounded-lg hover:opacity-90 transition-opacity">
+                    Test Checkout
+                </button>
+            </form>
+
+            <!-- Results -->
+            <div id="results" class="mt-8 p-4 bg-gray-100 rounded-lg hidden">
+                <h3 class="font-semibold text-gray-900 mb-2">Test Results:</h3>
+                <div id="results-content" class="text-sm text-gray-700"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Mock cart data for testing
+        localStorage.setItem('cart', JSON.stringify([
+            { id: 1, name: 'Test Product', price: 100, quantity: 1 }
+        ]));
+
+        // Test form submission
+        document.getElementById('test-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const amount = parseFloat(document.getElementById('amount-select').value);
+            const cardNumber = document.getElementById('card-number').value;
+            const cardholderName = document.getElementById('cardholder-name').value;
+            const expiry = document.getElementById('card-expiry').value;
+            const cvc = document.getElementById('card-cvc').value;
+
+            // Update cart total
+            const cart = JSON.parse(localStorage.getItem('cart'));
+            cart[0].price = amount;
+            localStorage.setItem('cart', JSON.stringify(cart));
+
+            // Show results
+            const resultsDiv = document.getElementById('results');
+            const resultsContent = document.getElementById('results-content');
+
+            resultsDiv.classList.remove('hidden');
+            resultsContent.innerHTML = `
+                <p><strong>Amount:</strong> $${amount}</p>
+                <p><strong>Expected Behavior:</strong> ${amount < 250 ? 'Direct checkout (no_verify)' : 'Optional verification modal'}</p>
+                <p><strong>Card:</strong> ${cardNumber || 'Not provided'}</p>
+                <p class="mt-2 text-blue-600">Click "Test Checkout" to see the Relay SDK in action!</p>
+            `;
+        });
+    </script>
+
+    <!-- Relay SDK Integration -->
+    <script src="relay-sdk.js" data-relay-key="relay_4CIDZHoBLAiaUsCdubuVSqYuvaFPZaZE49N8Qv6MdVA"></script>
+</body>
+
+</html>

@@ -1,0 +1,263 @@
+{% extends "base.html" %}
+{% set useNavbar = true %}
+
+{% block title %}{{ shop.name }} - Relay{% endblock %}
+
+{% block content %}
+<!-- Main Content -->
+<div class="max-w-7xl mx-auto px-8 py-12">
+    <!-- Back Button & Header -->
+    <div class="mb-8">
+        <a href="{{ url_for('user.view') }}"
+            class="inline-flex items-center gap-2 text-sm text-secondary hover:text-accent transition-colors mb-4">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18">
+                </path>
+            </svg>
+            Back to Dashboard
+        </a>
+        <div class="flex items-center justify-between">
+            <div>
+                <h1 class="text-2xl font-bold tracking-wide text-primary mb-2">{{ shop.name }}</h1>
+                <p class="text-base font-normal text-secondary">Created {{ shop.created_at.strftime('%B %d, %Y') }}</p>
+            </div>
+            <form method="POST" action="{{ url_for('shop.delete', shop_id=shop.id) }}"
+                onsubmit="return confirm('Are you sure you want to delete this shop? This action cannot be undone.');">
+                <button type="submit"
+                    class="bg-status-red/20 hover:bg-status-red/30 text-status-red font-medium rounded-lg px-5 py-2.5 transition-colors flex items-center gap-2 ring-1 ring-inset ring-status-red/30">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16">
+                        </path>
+                    </svg>
+                    Delete Shop
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Section Navigation -->
+    <div class="mb-8 border-b border-subtle">
+        <nav class="flex gap-8">
+            <a href="{{ url_for('shop.dashboard', shop_id=shop.id) }}"
+                class="pb-4 px-1 border-b-2 font-medium text-sm transition-colors
+                      {% if selectedSection == 'dashboard' %}border-accent text-accent{% else %}border-transparent text-secondary hover:text-primary hover:border-subtle{% endif %}">
+                <div class="flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6">
+                        </path>
+                    </svg>
+                    Dashboard
+                </div>
+            </a>
+            <a href="{{ url_for('shop.analytics', shop_id=shop.id) }}"
+                class="pb-4 px-1 border-b-2 font-medium text-sm transition-colors
+                      {% if selectedSection == 'analytics' %}border-accent text-accent{% else %}border-transparent text-secondary hover:text-primary hover:border-subtle{% endif %}">
+                <div class="flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z">
+                        </path>
+                    </svg>
+                    Analytics
+                </div>
+            </a>
+            <a href="{{ url_for('shop.rules', shop_id=shop.id) }}"
+                class="pb-4 px-1 border-b-2 font-medium text-sm transition-colors
+                      {% if selectedSection == 'rules' %}border-accent text-accent{% else %}border-transparent text-secondary hover:text-primary hover:border-subtle{% endif %}">
+                <div class="flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01">
+                        </path>
+                    </svg>
+                    Rules
+                </div>
+            </a>
+            <a href="{{ url_for('shop.settings', shop_id=shop.id) }}"
+                class="pb-4 px-1 border-b-2 font-medium text-sm transition-colors
+                      {% if selectedSection == 'settings' %}border-accent text-accent{% else %}border-transparent text-secondary hover:text-primary hover:border-subtle{% endif %}">
+                <div class="flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z">
+                        </path>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                    </svg>
+                    Settings
+                </div>
+            </a>
+        </nav>
+    </div>
+
+    <!-- API Credentials Section -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+        <!-- API Key Card -->
+        <div class="bg-surface border border-subtle rounded-xl p-6">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-semibold text-primary">API Key</h3>
+                <span
+                    class="inline-flex items-center gap-x-1.5 rounded-full px-2.5 py-1 text-xs font-medium bg-status-blue/20 text-status-blue">
+                    Public
+                </span>
+            </div>
+            <div class="bg-background border border-subtle rounded-lg p-3 mb-3">
+                <code class="text-sm text-primary font-mono break-all" id="api-key">{{ shop.api_key }}</code>
+            </div>
+            <button onclick="copyToClipboard('api-key', this)"
+                class="w-full bg-accent/20 hover:bg-accent/30 text-accent font-medium rounded-lg px-4 py-2 text-sm transition-colors flex items-center justify-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z">
+                    </path>
+                </svg>
+                <span class="copy-text">Copy API Key</span>
+            </button>
+        </div>
+
+        <!-- API Secret Card -->
+        <div class="bg-surface border border-subtle rounded-xl p-6">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-semibold text-primary">API Secret</h3>
+                <span
+                    class="inline-flex items-center gap-x-1.5 rounded-full px-2.5 py-1 text-xs font-medium bg-status-red/20 text-status-red">
+                    Private
+                </span>
+            </div>
+            <div class="bg-background border border-subtle rounded-lg p-3 mb-3 relative">
+                <code
+                    class="text-sm text-primary font-mono break-all blur-sm hover:blur-none transition-all cursor-pointer"
+                    id="api-secret" title="Hover to reveal">{{ shop.api_secret }}</code>
+            </div>
+            <button onclick="copyToClipboard('api-secret', this)"
+                class="w-full bg-accent/20 hover:bg-accent/30 text-accent font-medium rounded-lg px-4 py-2 text-sm transition-colors flex items-center justify-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z">
+                    </path>
+                </svg>
+                <span class="copy-text">Copy API Secret</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Stats Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+        <div class="bg-surface border border-subtle rounded-xl p-6">
+            <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-medium uppercase tracking-wider text-secondary">Total Relays</span>
+                <div class="w-8 h-8 rounded-lg bg-status-blue/20 flex items-center justify-center">
+                    <svg class="w-4 h-4 text-status-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z">
+                        </path>
+                    </svg>
+                </div>
+            </div>
+            <p class="text-3xl font-bold text-primary">0</p>
+        </div>
+
+        <div class="bg-surface border border-subtle rounded-xl p-6">
+            <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-medium uppercase tracking-wider text-secondary">Verifications</span>
+                <div class="w-8 h-8 rounded-lg bg-status-purple/20 flex items-center justify-center">
+                    <svg class="w-4 h-4 text-status-purple" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                </div>
+            </div>
+            <p class="text-3xl font-bold text-primary">{{ shop.verification_events.count() }}</p>
+        </div>
+
+        <div class="bg-surface border border-subtle rounded-xl p-6">
+            <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-medium uppercase tracking-wider text-secondary">Success Rate</span>
+                <div class="w-8 h-8 rounded-lg bg-status-green/20 flex items-center justify-center">
+                    <svg class="w-4 h-4 text-status-green" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+                    </svg>
+                </div>
+            </div>
+            <p class="text-3xl font-bold text-primary">—</p>
+        </div>
+
+        <div class="bg-surface border border-subtle rounded-xl p-6">
+            <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-medium uppercase tracking-wider text-secondary">Last Activity</span>
+                <div class="w-8 h-8 rounded-lg bg-status-yellow/20 flex items-center justify-center">
+                    <svg class="w-4 h-4 text-status-yellow" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                </div>
+            </div>
+            <p class="text-lg font-bold text-primary">Never</p>
+        </div>
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="bg-surface border border-subtle rounded-xl p-6">
+        <h3 class="text-lg font-semibold text-primary mb-4">Recent Verification Events</h3>
+        {% if recent_events %}
+        <div class="space-y-3">
+            {% for event in recent_events %}
+            <div class="flex items-center justify-between py-3 border-b border-subtle last:border-b-0">
+                <div class="flex-1">
+                    <div class="flex items-center gap-2 mb-1">
+                        <p class="text-sm font-medium text-primary">Identity #{{ event.identity_id }}</p>
+                        <span class="text-xs text-secondary">•</span>
+                        <p class="text-xs text-secondary font-mono">{{ event.payment_fingerprint[:12] }}...</p>
+                    </div>
+                    <p class="text-xs text-secondary">{{ event.timestamp.strftime('%B %d, %Y at %I:%M %p') }}</p>
+                    {% if event.transaction_amount %}
+                    <p class="text-xs text-accent font-semibold mt-1">${{ "{:,.2f}".format(event.transaction_amount) }}
+                    </p>
+                    {% endif %}
+                </div>
+                <div class="text-right">
+                    <span class="inline-flex items-center gap-x-1.5 rounded-full px-2.5 py-1 text-xs font-medium 
+                            {% if event.status == 'SUCCESS' %}bg-status-green/20 text-status-green
+                            {% elif event.status == 'FAILED' %}bg-status-red/20 text-status-red
+                            {% else %}bg-status-orange/20 text-status-orange{% endif %}">
+                        {% if event.status == 'SUCCESS' %}✓ Success
+                        {% elif event.status == 'FAILED' %}✗ Failed
+                        {% else %}{{ event.status }}{% endif %}
+                    </span>
+                    {% if event.notes %}
+                    <p class="text-xs text-secondary mt-1 max-w-xs truncate">{{ event.notes }}</p>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center py-8">
+            <p class="text-sm text-secondary">No verification events yet</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Copy to Clipboard Script -->
+<script>
+    function copyToClipboard(elementId, button) {
+        const text = document.getElementById(elementId).textContent;
+        navigator.clipboard.writeText(text).then(function () {
+            const originalText = button.querySelector('.copy-text').textContent;
+            button.querySelector('.copy-text').textContent = 'Copied!';
+            button.classList.add('bg-status-green/20', 'text-status-green');
+            button.classList.remove('bg-accent/20', 'text-accent');
+
+            setTimeout(function () {
+                button.querySelector('.copy-text').textContent = originalText;
+                button.classList.remove('bg-status-green/20', 'text-status-green');
+                button.classList.add('bg-accent/20', 'text-accent');
+            }, 2000);
+        });
+    }
+</script>
+{% endblock %}

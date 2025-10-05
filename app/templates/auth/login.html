@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}Login - Relay{% endblock %}
+
+{% block content %}
+<div class="min-h-screen flex items-center justify-center p-8">
+    <div class="bg-surface border border-subtle rounded-xl p-8 w-full max-w-md">
+        <!-- Header -->
+        <div class="mb-8 text-center">
+            <h1 class="text-2xl font-bold tracking-wide text-primary mb-2">Welcome Back</h1>
+            <p class="text-base font-normal text-secondary">Sign in to your account</p>
+        </div>
+
+        <!-- Login Form -->
+        <form method="POST" action="{{ url_for('auth.login') }}" class="space-y-6">
+            <!-- Email Field -->
+            <div>
+                <label for="email" class="block text-sm font-medium text-primary mb-2">Email Address</label>
+                <input type="email" id="email" name="email" required
+                    class="w-full bg-background border border-subtle rounded-lg px-4 py-2.5 text-primary placeholder-secondary focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent transition-all"
+                    placeholder="you@example.com">
+            </div>
+
+            <!-- Password Field -->
+            <div>
+                <label for="password" class="block text-sm font-medium text-primary mb-2">Password</label>
+                <input type="password" id="password" name="password" required
+                    class="w-full bg-background border border-subtle rounded-lg px-4 py-2.5 text-primary placeholder-secondary focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent transition-all"
+                    placeholder="Enter your password">
+            </div>
+
+            <!-- Forgot Password Link -->
+            <div class="flex items-center justify-end">
+                <a href="{{ url_for('auth.forgot') }}"
+                    class="text-sm text-accent hover:text-accent-hover font-medium transition-colors">
+                    Forgot password?
+                </a>
+            </div>
+
+            <!-- Submit Button -->
+            <button type="submit"
+                class="w-full bg-accent hover:bg-accent-hover text-primary font-semibold rounded-lg px-5 py-2.5 transition-colors">
+                Sign In
+            </button>
+        </form>
+
+        <!-- Footer Links -->
+        <div class="mt-6 text-center">
+            <p class="text-sm text-secondary">
+                Don't have an account?
+                <a href="{{ url_for('auth.register') }}"
+                    class="text-accent hover:text-accent-hover font-medium transition-colors">
+                    Sign Up
+                </a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,463 @@
+{% extends "base.html" %}
+{% set useNavbar = true %}
+
+{% block title %}Analytics - {{ shop.name }} - Relay{% endblock %}
+
+{% block head %}
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<!-- Main Content -->
+<div class="max-w-7xl mx-auto px-8 py-12">
+    <input type="hidden" id="shop-id-data" value="{{ shop.id }}">
+    <!-- Back Button & Header -->
+    <div class="mb-8">
+        <a href="{{ url_for('user.view') }}"
+            class="inline-flex items-center gap-2 text-sm text-secondary hover:text-accent transition-colors mb-4">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18">
+                </path>
+            </svg>
+            Back to Dashboard
+        </a>
+        <div class="flex items-center justify-between">
+            <div>
+                <h1 class="text-2xl font-bold tracking-wide text-primary mb-2">{{ shop.name }}</h1>
+                <p class="text-base font-normal text-secondary">Created {{ shop.created_at.strftime('%B %d, %Y') }}</p>
+            </div>
+            <form method="POST" action="{{ url_for('shop.delete', shop_id=shop.id) }}"
+                onsubmit="return confirm('Are you sure you want to delete this shop? This action cannot be undone.');">
+                <button type="submit"
+                    class="bg-status-red/20 hover:bg-status-red/30 text-status-red font-medium rounded-lg px-5 py-2.5 transition-colors flex items-center gap-2 ring-1 ring-inset ring-status-red/30">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16">
+                        </path>
+                    </svg>
+                    Delete Shop
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Section Navigation -->
+    <div class="mb-8 border-b border-subtle">
+        <nav class="flex gap-8">
+            <a href="{{ url_for('shop.dashboard', shop_id=shop.id) }}"
+                class="pb-4 px-1 border-b-2 font-medium text-sm transition-colors
+                      {% if selectedSection == 'dashboard' %}border-accent text-accent{% else %}border-transparent text-secondary hover:text-primary hover:border-subtle{% endif %}">
+                <div class="flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6">
+                        </path>
+                    </svg>
+                    Dashboard
+                </div>
+            </a>
+            <a href="{{ url_for('shop.analytics', shop_id=shop.id) }}"
+                class="pb-4 px-1 border-b-2 font-medium text-sm transition-colors
+                      {% if selectedSection == 'analytics' %}border-accent text-accent{% else %}border-transparent text-secondary hover:text-primary hover:border-subtle{% endif %}">
+                <div class="flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z">
+                        </path>
+                    </svg>
+                    Analytics
+                </div>
+            </a>
+            <a href="{{ url_for('shop.rules', shop_id=shop.id) }}"
+                class="pb-4 px-1 border-b-2 font-medium text-sm transition-colors
+                      {% if selectedSection == 'rules' %}border-accent text-accent{% else %}border-transparent text-secondary hover:text-primary hover:border-subtle{% endif %}">
+                <div class="flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01">
+                        </path>
+                    </svg>
+                    Rules
+                </div>
+            </a>
+            <a href="{{ url_for('shop.settings', shop_id=shop.id) }}"
+                class="pb-4 px-1 border-b-2 font-medium text-sm transition-colors
+                      {% if selectedSection == 'settings' %}border-accent text-accent{% else %}border-transparent text-secondary hover:text-primary hover:border-subtle{% endif %}">
+                <div class="flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z">
+                        </path>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                    </svg>
+                    Settings
+                </div>
+            </a>
+        </nav>
+    </div>
+
+    <!-- Summary Stats -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        <div class="bg-surface border border-subtle rounded-xl p-6">
+            <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-medium uppercase tracking-wider text-secondary">Success Rate</span>
+                <div class="w-8 h-8 rounded-lg bg-status-green/20 flex items-center justify-center">
+                    <svg class="w-4 h-4 text-status-green" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                </div>
+            </div>
+            <p class="text-3xl font-bold text-primary">{{ "{:.1f}".format(success_rate) }}%</p>
+            <p class="text-sm text-secondary mt-1">{{ successful_events }} / {{ total_events }} verifications</p>
+        </div>
+
+        <div class="bg-surface border border-subtle rounded-xl p-6">
+            <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-medium uppercase tracking-wider text-secondary">Fraud Rate</span>
+                <div class="w-8 h-8 rounded-lg bg-status-red/20 flex items-center justify-center">
+                    <svg class="w-4 h-4 text-status-red" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z">
+                        </path>
+                    </svg>
+                </div>
+            </div>
+            <p
+                class="text-3xl font-bold {% if fraud_rate > 10 %}text-status-red{% elif fraud_rate > 5 %}text-status-orange{% else %}text-primary{% endif %}">
+                {{ "{:.1f}".format(fraud_rate) }}%</p>
+            <p class="text-sm text-secondary mt-1">{{ failed_events }} failed attempts</p>
+        </div>
+
+        <div class="bg-surface border border-subtle rounded-xl p-6">
+            <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-medium uppercase tracking-wider text-secondary">Total Revenue</span>
+                <div class="w-8 h-8 rounded-lg bg-accent/20 flex items-center justify-center">
+                    <svg class="w-4 h-4 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z">
+                        </path>
+                    </svg>
+                </div>
+            </div>
+            <p class="text-3xl font-bold text-primary">${{ "{:,.2f}".format(total_revenue) }}</p>
+            <p class="text-sm text-secondary mt-1">Avg: ${{ "{:,.2f}".format(avg_transaction) }}</p>
+        </div>
+
+        <div class="bg-surface border border-subtle rounded-xl p-6">
+            <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-medium uppercase tracking-wider text-secondary">Unique Customers</span>
+                <div class="w-8 h-8 rounded-lg bg-status-purple/20 flex items-center justify-center">
+                    <svg class="w-4 h-4 text-status-purple" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z">
+                        </path>
+                    </svg>
+                </div>
+            </div>
+            <p class="text-3xl font-bold text-primary">{{ unique_customers }}</p>
+            <p class="text-sm text-secondary mt-1">Relay identities</p>
+        </div>
+    </div>
+
+    <!-- Charts Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+        <!-- Verification Trends Chart -->
+        <div class="bg-surface border border-subtle rounded-xl p-6">
+            <h3 class="text-lg font-semibold text-primary mb-4">Verification Trends (30 Days)</h3>
+            <canvas id="verificationsChart"></canvas>
+        </div>
+
+        <!-- Revenue Trends Chart -->
+        <div class="bg-surface border border-subtle rounded-xl p-6">
+            <h3 class="text-lg font-semibold text-primary mb-4">Revenue Trends (30 Days)</h3>
+            <canvas id="revenueChart"></canvas>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Verification Methods Distribution -->
+        <div class="bg-surface border border-subtle rounded-xl p-6">
+            <h3 class="text-lg font-semibold text-primary mb-4">Verification Methods</h3>
+            <canvas id="methodsChart"></canvas>
+        </div>
+
+        <!-- Hourly Activity Distribution -->
+        <div class="bg-surface border border-subtle rounded-xl p-6">
+            <h3 class="text-lg font-semibold text-primary mb-4">Activity by Hour (Last 7 Days)</h3>
+            <canvas id="hourlyChart"></canvas>
+        </div>
+    </div>
+
+    <!-- Geolocation Chart -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
+        <!-- Geographic Distribution -->
+        <div class="bg-surface border border-subtle rounded-xl p-6">
+            <h3 class="text-lg font-semibold text-primary mb-4">Geographic Distribution</h3>
+            <canvas id="geolocationChart"></canvas>
+        </div>
+
+        <!-- Empty space for future chart -->
+        <div class="bg-surface border border-subtle rounded-xl p-6">
+            <h3 class="text-lg font-semibold text-primary mb-4">Coming Soon</h3>
+            <div class="flex items-center justify-center h-64 text-secondary">
+                <p>Additional analytics coming soon...</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const shopId = document.getElementById('shop-id-data').value;
+        const dataUrl = `/shop/${shopId}/analytics/data`;
+
+        fetch(dataUrl)
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Network response was not ok ' + response.statusText);
+                }
+                return response.json();
+            })
+            .then(chartData => {
+                renderCharts(chartData);
+            })
+            .catch(error => {
+                console.error('There has been a problem with your fetch operation:', error);
+                // Optionally, display an error message to the user
+                const chartsContainer = document.querySelector('.charts-grid');
+                if (chartsContainer) {
+                    chartsContainer.innerHTML = `<p class="text-center text-status-red">Could not load analytics data.</p>`;
+                }
+            });
+    });
+
+    function renderCharts(chartData) {
+        // Chart.js default configuration
+        Chart.defaults.font.family = 'Inter, system-ui, sans-serif';
+        Chart.defaults.color = '#8A94A6'; // Use a visible color like secondary text
+
+        const chartColors = {
+            primary: '#1434CB',
+            accent: '#1434CB',
+            success: '#10b981',
+            error: '#ef4444',
+            warning: '#f59e0b',
+            purple: '#8b5cf6',
+            gray: '#6b7280'
+        };
+
+        // Verification Trends Chart
+        const verificationsCtx = document.getElementById('verificationsChart').getContext('2d');
+        new Chart(verificationsCtx, {
+            type: 'line',
+            data: {
+                labels: chartData.dates,
+                datasets: [
+                    {
+                        label: 'Successful',
+                        data: chartData.successful_verifications,
+                        borderColor: chartColors.success,
+                        backgroundColor: chartColors.success + '20',
+                        fill: true,
+                        tension: 0.4
+                    },
+                    {
+                        label: 'Failed',
+                        data: chartData.failed_verifications,
+                        borderColor: chartColors.error,
+                        backgroundColor: chartColors.error + '20',
+                        fill: true,
+                        tension: 0.4
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                interaction: {
+                    mode: 'index',
+                    intersect: false,
+                },
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                    },
+                    tooltip: {
+                        callbacks: {
+                            footer: function (context) {
+                                let total = 0;
+                                context.forEach(item => {
+                                    total += item.parsed.y;
+                                });
+                                return 'Total: ' + total;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            precision: 0
+                        }
+                    }
+                }
+            }
+        });
+
+        // Revenue Trends Chart
+        const revenueCtx = document.getElementById('revenueChart').getContext('2d');
+        new Chart(revenueCtx, {
+            type: 'bar',
+            data: {
+                labels: chartData.dates,
+                datasets: [{
+                    label: 'Revenue',
+                    data: chartData.revenue_data,
+                    backgroundColor: chartColors.accent + '80',
+                    borderColor: chartColors.accent,
+                    borderWidth: 2,
+                    borderRadius: 6,
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function (context) {
+                                return '$' + context.parsed.y.toFixed(2);
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function (value) {
+                                return '$' + value.toFixed(0);
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        // Verification Methods Chart
+        const methodsCtx = document.getElementById('methodsChart').getContext('2d');
+        new Chart(methodsCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Phone/SMS', 'WebAuthn', 'Other'],
+                datasets: [{
+                    data: [
+                        chartData.method_counts.phone,
+                        chartData.method_counts.webauthn,
+                        chartData.method_counts.other
+                    ],
+                    backgroundColor: [
+                        chartColors.accent,
+                        chartColors.purple,
+                        chartColors.gray
+                    ],
+                    borderWidth: 0,
+                    hoverOffset: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                    }
+                }
+            }
+        });
+
+        // Hourly Activity Chart
+        const hourlyCtx = document.getElementById('hourlyChart').getContext('2d');
+        new Chart(hourlyCtx, {
+            type: 'bar',
+            data: {
+                labels: Array.from({ length: 24 }, (_, i) => `${i}:00`),
+                datasets: [{
+                    label: 'Verifications',
+                    data: chartData.hourly_dist,
+                    backgroundColor: chartColors.success + '80',
+                    borderColor: chartColors.success,
+                    borderWidth: 2,
+                    borderRadius: 6,
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            precision: 0
+                        }
+                    }
+                }
+            }
+        });
+
+        // Geographic Distribution Pie Chart
+        const geolocationCtx = document.getElementById('geolocationChart').getContext('2d');
+        new Chart(geolocationCtx, {
+            type: 'pie',
+            data: {
+                labels: ['United States', 'Other Countries'],
+                datasets: [{
+                    data: [100, 0], // 100% US, 0% other
+                    backgroundColor: [
+                        chartColors.accent, // US in primary color
+                        chartColors.gray + '20' // Other countries in light gray
+                    ],
+                    borderWidth: 0,
+                    hoverOffset: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            color: '#8A94A6', // Secondary text color
+                            usePointStyle: true,
+                            padding: 20,
+                            font: {
+                                size: 12
+                            }
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function (context) {
+                                return `${context.label}: ${context.parsed}%`;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+</script>
+{% endblock %}

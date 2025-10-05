@@ -1,0 +1,75 @@
+[
+    {
+        "id": "prod_001",
+        "name": "Quantum Mainframe QX-9",
+        "description": "Next-generation quantum processing unit for large-scale enterprise solutions. Not liable for temporal paradoxes.",
+        "price": 150.00,
+        "image": "img/Quantum Mainframe QX-9.png"
+    },
+    {
+        "id": "prod_002",
+        "name": "HyperCore Server Rack",
+        "description": "A full-height server rack with integrated cooling and redundant power supplies. Perfect for your growing data needs.",
+        "price": 450.00,
+        "image": "img/HyperCore Server Rack.png"
+    },
+    {
+        "id": "prod_003",
+        "name": "Neutron-Star HDD (1 Petabyte)",
+        "description": "Store all the data. All of it. Utilizes condensed matter for unparalleled storage density. Handle with care.",
+        "price": 900.00,
+        "image": "img/Neutron-Star HDD (1 Petabyte).png"
+    },
+
+    {
+        "id": "prod_18",
+        "name": "Pink Drink",
+        "description": "delicious starbucks drink!",
+        "price": 6.15,
+        "image": "img/Pink-Drink.png"
+    },
+
+    {
+        "id": "prod_25",
+        "name": "Starbucks Gift Card",
+        "description": "Gift Card",
+        "price": 10.00,
+        "image": "img/sbucks.png"
+    },
+
+    {
+        "id": "prod_004",
+        "name": "Cryo-Cooling Module",
+        "description": "Liquid nitrogen cooling system to keep your high-performance components from melting. Frostbite warning in effect.",
+        "price": 230.50,
+        "image": "img/Cryo-Cooling Module.png"
+    },
+    {
+        "id": "prod_005",
+        "name": "GeForce RTX 9090 SuperTI",
+        "description": "Renders reality faster than reality. Ideal for intensive AI training and running 16K spreadsheets.",
+        "price": 540.00,
+        "image": "img/GeForce RTX 9090 SuperTI.png"
+    },
+    {
+        "id": "prod_006",
+        "name": "Redundant Power Supply Unit",
+        "description": "Because downtime is not an option. Provides seamless power transition in case of an outage. 2400W.",
+        "price": 850.00,
+        "image": "img/Redundant Power Supply Unit.png"
+    },
+    {
+        "id": "prod_007",
+        "name": "Blade Server B-210",
+        "description": "High-density compute blade with dual Xeon processors and 1TB of ECC RAM. Slides easily into your HyperCore rack.",
+        "price": 125.00,
+        "image": "img/Blade Server B-210.png"
+    },
+    {
+        "id": "prod_008",
+        "name": "Fiber Optic Switch - 48 Port",
+        "description": "Facilitates data transfer at the speed of light. Literally. Perfect for connecting your entire infrastructure.",
+        "price": 320.00,
+        "image": "img/Fiber Optic Switch - 48 Port.png"
+    }
+]

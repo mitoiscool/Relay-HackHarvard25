@@ -1,0 +1,308 @@
+{% extends "base.html" %}
+{% set useNavbar = true %}
+
+{% block title %}Dashboard - Relay{% endblock %}
+
+{% block navbar_badge %}
+<span
+    class="inline-flex items-center gap-x-1.5 rounded-full px-3 py-1 text-xs font-medium bg-accent/20 text-accent shadow-glow-accent">
+    Dashboard
+</span>
+{% endblock %}
+
+{% block content %}
+<!-- Main Content -->
+<div class="max-w-7xl mx-auto px-8 py-12">
+    <!-- Header with Create Shop Button -->
+    <div class="flex items-center justify-between mb-8">
+        <div>
+            <h2 class="text-2xl font-bold tracking-wide text-primary mb-2">My Shops</h2>
+            <p class="text-base font-normal text-secondary">Manage your stores and relay identities</p>
+        </div>
+        <a href="{{ url_for('shop.create') }}"
+            class="bg-accent hover:bg-accent-hover text-primary font-semibold rounded-lg px-5 py-2.5 transition-colors flex items-center gap-2">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+            </svg>
+            Create Shop
+        </a>
+    </div>
+
+    <!-- Shops Grid -->
+    {% if shops %}
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {% for shop in shops %}
+        <a href="{{ url_for('shop.dashboard', shop_id=shop.id) }}"
+            class="bg-surface border border-subtle rounded-xl overflow-hidden hover:border-accent/50 transition-all cursor-pointer group block">
+            <!-- Shop Thumbnail with Gradient -->
+            <div class="h-32 relative overflow-hidden">
+                {% set gradients = [
+                'from-purple-500 via-pink-500 to-red-500',
+                'from-blue-500 via-cyan-500 to-teal-500',
+                'from-yellow-500 via-orange-500 to-red-500',
+                'from-green-500 via-emerald-500 to-teal-500',
+                'from-indigo-500 via-purple-500 to-pink-500',
+                'from-red-500 via-rose-500 to-pink-500'
+                ] %}
+                <div
+                    class="absolute inset-0 bg-gradient-to-br {{ gradients[loop.index0 % gradients|length] }} opacity-80 group-hover:opacity-100 transition-opacity">
+                </div>
+
+                <!-- Shop Stats Overlay -->
+                <div class="absolute bottom-3 left-3 right-3">
+                    <span
+                        class="inline-flex items-center gap-x-1.5 rounded-full px-2.5 py-1 text-xs font-medium bg-background/80 text-primary backdrop-blur-sm">
+                        <svg class="w-3 h-3 text-status-green" fill="currentColor" viewBox="0 0 8 8">
+                            <circle cx="4" cy="4" r="3" />
+                        </svg>
+                        Active
+                    </span>
+                </div>
+            </div>
+
+            <!-- Shop Info -->
+            <div class="p-6">
+                <h3 class="text-lg font-semibold text-primary mb-1">{{ shop.name }}</h3>
+                <p class="text-sm text-secondary mb-4 font-mono">{{ shop.api_key[:20] }}...</p>
+
+                <!-- Stats Grid -->
+                <div class="grid grid-cols-3 gap-3">
+                    <div>
+                        <p class="text-xs font-medium uppercase tracking-wider text-secondary mb-1">Total</p>
+                        <p class="text-lg font-bold text-primary">{{ shop_stats[shop.id].total_relays }}</p>
+                    </div>
+                    <div>
+                        <p class="text-xs font-medium uppercase tracking-wider text-secondary mb-1">Active</p>
+                        <p class="text-lg font-bold text-status-green">{{ shop_stats[shop.id].active_relays }}</p>
+                    </div>
+                    <div>
+                        <p class="text-xs font-medium uppercase tracking-wider text-secondary mb-1">Events</p>
+                        <p class="text-lg font-bold text-accent">{{ shop_stats[shop.id].events }}</p>
+                    </div>
+                </div>
+
+                <!-- Revenue & Success Rate -->
+                <div class="mt-4 pt-4 border-t border-subtle">
+                    <div class="flex items-center justify-between text-xs">
+                        <span class="text-secondary">Revenue:</span>
+                        <span class="font-semibold text-primary">${{ "{:,.2f}".format(shop_stats[shop.id].revenue)
+                            }}</span>
+                    </div>
+                    <div class="flex items-center justify-between text-xs mt-1">
+                        <span class="text-secondary">Success Rate:</span>
+                        <span class="font-semibold text-status-green">{{
+                            "{:.1f}".format(shop_stats[shop.id].success_rate) }}%</span>
+                    </div>
+                    <div class="flex items-center justify-between text-xs mt-1">
+                        <span class="text-secondary">Fraud Rate:</span>
+                        {% if shop_stats[shop.id].fraud_rate > 10 %}
+                        <span class="font-semibold text-status-red">⚠️ {{
+                            "{:.1f}".format(shop_stats[shop.id].fraud_rate) }}%</span>
+                        {% elif shop_stats[shop.id].fraud_rate > 5 %}
+                        <span class="font-semibold text-status-orange">{{
+                            "{:.1f}".format(shop_stats[shop.id].fraud_rate) }}%</span>
+                        {% else %}
+                        <span class="font-semibold text-secondary">{{ "{:.1f}".format(shop_stats[shop.id].fraud_rate)
+                            }}%</span>
+                        {% endif %}
+                    </div>
+                    <div class="flex items-center justify-between text-xs mt-1">
+                        <span class="text-secondary">Fraud Savings:</span>
+                        <span class="font-semibold text-status-red">${{
+                            "{:,.2f}".format(shop_stats[shop.id].fraud_savings) }}</span>
+                    </div>
+                    {% if shop_stats[shop.id].suspicious_identities > 0 %}
+                    <div
+                        class="flex items-center justify-between text-xs mt-2 p-2 bg-status-red/10 rounded border border-status-red/20">
+                        <span class="text-status-red font-medium">🚨 Suspicious:</span>
+                        <span class="font-bold text-status-red">{{ shop_stats[shop.id].suspicious_identities }}
+                            IDs</span>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+    {% else %}
+    <!-- Empty State -->
+    <div class="bg-surface border border-subtle rounded-xl p-12 text-center">
+        <div class="max-w-md mx-auto">
+            <!-- Icon -->
+            <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-accent/20 flex items-center justify-center">
+                <svg class="w-8 h-8 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4">
+                    </path>
+                </svg>
+            </div>
+
+            <!-- Text -->
+            <h3 class="text-xl font-bold text-primary mb-2">No Shops Yet</h3>
+            <p class="text-base text-secondary mb-6">
+                Get started by creating your first shop. You'll be able to manage relay identities, track customer data,
+                and more.
+            </p>
+
+            <!-- CTA Button -->
+            <a href="{{ url_for('shop.create') }}"
+                class="bg-accent hover:bg-accent-hover text-primary font-semibold rounded-lg px-6 py-3 transition-colors inline-flex items-center gap-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                </svg>
+                Create Your First Shop
+            </a>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Quick Stats Section -->
+    <div class="mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div class="bg-surface border border-subtle rounded-xl p-6">
+            <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-medium uppercase tracking-wider text-secondary">Total Shops</span>
+                <div class="w-8 h-8 rounded-lg bg-status-blue/20 flex items-center justify-center">
+                    <svg class="w-4 h-4 text-status-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4">
+                        </path>
+                    </svg>
+                </div>
+            </div>
+            <p class="text-3xl font-bold text-primary">{{ total_shops }}</p>
+            <p class="text-sm text-secondary mt-1">Stores</p>
+        </div>
+
+        <div class="bg-surface border border-subtle rounded-xl p-6">
+            <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-medium uppercase tracking-wider text-secondary">Total Relays</span>
+                <div class="w-8 h-8 rounded-lg bg-status-purple/20 flex items-center justify-center">
+                    <svg class="w-4 h-4 text-status-purple" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z">
+                        </path>
+                    </svg>
+                </div>
+            </div>
+            <p class="text-3xl font-bold text-primary">{{ total_relays }}</p>
+            <p class="text-sm text-secondary mt-1">Unique customers</p>
+        </div>
+
+        <div class="bg-surface border border-subtle rounded-xl p-6">
+            <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-medium uppercase tracking-wider text-secondary">Active Relays</span>
+                <div class="w-8 h-8 rounded-lg bg-status-green/20 flex items-center justify-center">
+                    <svg class="w-4 h-4 text-status-green" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z">
+                        </path>
+                    </svg>
+                </div>
+            </div>
+            <p class="text-3xl font-bold text-primary">{{ active_relays }}</p>
+            <p class="text-sm text-secondary mt-1">Last 30 days</p>
+        </div>
+
+        <div class="bg-surface border border-subtle rounded-xl p-6">
+            <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-medium uppercase tracking-wider text-secondary">Fraud Savings</span>
+                <div class="w-8 h-8 rounded-lg bg-status-red/20 flex items-center justify-center">
+                    <svg class="w-4 h-4 text-status-red" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z">
+                        </path>
+                    </svg>
+                </div>
+            </div>
+            <p class="text-3xl font-bold text-status-red">${{ "{:,.2f}".format(fraud_savings) }}</p>
+            <p class="text-sm text-secondary mt-1">Blocked transactions</p>
+        </div>
+
+        <div class="bg-surface border border-subtle rounded-xl p-6">
+            <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-medium uppercase tracking-wider text-secondary">Total Revenue</span>
+                <div class="w-8 h-8 rounded-lg bg-accent/20 flex items-center justify-center">
+                    <svg class="w-4 h-4 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z">
+                        </path>
+                    </svg>
+                </div>
+            </div>
+            <p class="text-3xl font-bold text-primary">${{ "{:,.2f}".format(total_revenue) }}</p>
+            <p class="text-sm text-secondary mt-1">Verified transactions</p>
+        </div>
+
+        <div class="bg-surface border border-subtle rounded-xl p-6">
+            <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-medium uppercase tracking-wider text-secondary">Verifications</span>
+                <div class="w-8 h-8 rounded-lg bg-status-orange/20 flex items-center justify-center">
+                    <svg class="w-4 h-4 text-status-orange" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                </div>
+            </div>
+            <p class="text-3xl font-bold text-primary">{{ total_verifications }}</p>
+            <p class="text-sm text-secondary mt-1">All events</p>
+        </div>
+
+        <div class="bg-surface border border-subtle rounded-xl p-6">
+            <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-medium uppercase tracking-wider text-secondary">Failed Verifications</span>
+                <div class="w-8 h-8 rounded-lg bg-status-red/20 flex items-center justify-center">
+                    <svg class="w-4 h-4 text-status-red" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                </div>
+            </div>
+            <p class="text-3xl font-bold text-primary">{{ failed_verifications }}</p>
+            <p class="text-sm text-secondary mt-1">Incomplete attempts</p>
+        </div>
+
+        <div class="bg-surface border border-subtle rounded-xl p-6">
+            <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-medium uppercase tracking-wider text-secondary">Suspicious Activity</span>
+                <div class="w-8 h-8 rounded-lg bg-status-red/20 flex items-center justify-center">
+                    <svg class="w-4 h-4 text-status-red" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z">
+                        </path>
+                    </svg>
+                </div>
+            </div>
+            <p class="text-3xl font-bold text-status-red">{{ suspicious_identities }}</p>
+            <p class="text-sm text-secondary mt-1">Identities with 3+ failed attempts</p>
+        </div>
+
+        <div class="bg-surface border border-subtle rounded-xl p-6">
+            <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-medium uppercase tracking-wider text-secondary">Fraud Rate</span>
+                <div
+                    class="w-8 h-8 rounded-lg {% if fraud_rate > 10 %}bg-status-red/20{% elif fraud_rate > 5 %}bg-status-orange/20{% else %}bg-status-green/20{% endif %} flex items-center justify-center">
+                    <svg class="w-4 h-4 {% if fraud_rate > 10 %}text-status-red{% elif fraud_rate > 5 %}text-status-orange{% else %}text-status-green{% endif %}"
+                        fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z">
+                        </path>
+                    </svg>
+                </div>
+            </div>
+            <p
+                class="text-3xl font-bold {% if fraud_rate > 10 %}text-status-red{% elif fraud_rate > 5 %}text-status-orange{% else %}text-primary{% endif %}">
+                {{ "{:.1f}".format(fraud_rate) }}%</p>
+            <p class="text-sm text-secondary mt-1">
+                {% if fraud_rate > 10 %}
+                ⚠️ High risk - investigate
+                {% elif fraud_rate > 5 %}
+                ⚠ Moderate risk
+                {% else %}
+                ✓ Normal activity
+                {% endif %}
+            </p>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

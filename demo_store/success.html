@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Confirmed - Server Supply Co.</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .accent-bg {
+            background-color: #1434CB;
+        }
+
+        .accent-text {
+            color: #1434CB;
+        }
+
+        @keyframes checkmark {
+            0% {
+                stroke-dashoffset: 60;
+            }
+
+            100% {
+                stroke-dashoffset: 0;
+            }
+        }
+
+        @keyframes circle {
+            0% {
+                stroke-dashoffset: 314;
+            }
+
+            100% {
+                stroke-dashoffset: 0;
+            }
+        }
+
+        .checkmark {
+            stroke-dasharray: 60;
+            stroke-dashoffset: 60;
+            animation: checkmark 0.5s ease-in-out 0.5s forwards;
+        }
+
+        .circle {
+            stroke-dasharray: 314;
+            stroke-dashoffset: 314;
+            animation: circle 0.5s ease-in-out forwards;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-50 text-gray-900">
+    <div class="min-h-screen flex items-center justify-center px-4 py-12">
+        <div class="max-w-2xl w-full">
+            <!-- Success Icon -->
+            <div class="flex justify-center mb-8">
+                <svg width="120" height="120" viewBox="0 0 120 120">
+                    <circle class="circle" cx="60" cy="60" r="50" stroke="#10b981" stroke-width="4" fill="none" />
+                    <path class="checkmark" d="M 40 60 L 55 75 L 85 45" stroke="#10b981" stroke-width="6" fill="none"
+                        stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+            </div>
+
+            <!-- Success Message -->
+            <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-8 md:p-12 text-center">
+                <h1 class="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
+                    Order Confirmed! 🎉
+                </h1>
+                <p class="text-lg text-gray-600 mb-8">
+                    Thank you for your purchase. Your order has been successfully placed and verified by
+                    <span class="font-semibold accent-text">Relay</span>.
+                </p>
+
+                <!-- Order Details Box -->
+                <div class="bg-gray-50 rounded-lg p-6 mb-8 text-left">
+                    <h2 class="font-semibold text-gray-900 mb-4">What's Next?</h2>
+                    <ul class="space-y-3 text-gray-700">
+                        <li class="flex items-start gap-3">
+                            <svg class="w-6 h-6 text-green-500 flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24"
+                                stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                            </svg>
+                            <span>You'll receive an order confirmation email shortly</span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <svg class="w-6 h-6 text-green-500 flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24"
+                                stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M5 13l4 4L19 7" />
+                            </svg>
+                            <span>Your payment was secured and verified</span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <svg class="w-6 h-6 text-green-500 flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24"
+                                stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+                            </svg>
+                            <span>We'll send tracking information once your order ships</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Relay Badge -->
+                <div class="flex items-center justify-center gap-2 text-sm text-gray-500 mb-8">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                        class="accent-text">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                        <path d="M9 12l2 2 4-4"></path>
+                    </svg>
+                    <span>Payment protected by <strong class="accent-text">Relay</strong></span>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                    <a href="index.html"
+                        class="accent-bg text-white font-semibold py-3 px-8 rounded-lg hover:opacity-90 transition-opacity">
+                        Continue Shopping
+                    </a>
+                    <button onclick="window.print()"
+                        class="border-2 border-gray-300 text-gray-700 font-semibold py-3 px-8 rounded-lg hover:border-gray-400 transition-colors">
+                        Print Receipt
+                    </button>
+                </div>
+            </div>
+
+            <!-- Footer Note -->
+            <p class="text-center text-sm text-gray-500 mt-8">
+                Need help? Contact us at support@serversupply.com
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // Clear cart after successful purchase
+        localStorage.removeItem('cart');
+
+        // Log session ID if available
+        const urlParams = new URLSearchParams(window.location.search);
+        const sessionId = urlParams.get('session');
+        if (sessionId) {
+            console.log('Relay Session ID:', sessionId);
+        }
+    </script>
+</body>
+
+</html>

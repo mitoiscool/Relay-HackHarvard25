@@ -1,0 +1,415 @@
+{% extends "base.html" %}
+{% set useNavbar = true %}
+
+{% block title %}{{ shop.name }} - Rules - Relay{% endblock %}
+
+{% block content %}
+<!-- Main Content -->
+<div class="max-w-7xl mx-auto px-8 py-12">
+    <!-- Back Button & Header -->
+    <div class="mb-8">
+        <a href="{{ url_for('user.view') }}"
+            class="inline-flex items-center gap-2 text-sm text-secondary hover:text-accent transition-colors mb-4">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18">
+                </path>
+            </svg>
+            Back to Dashboard
+        </a>
+        <div class="flex items-center justify-between">
+            <div>
+                <h1 class="text-2xl font-bold tracking-wide text-primary mb-2">{{ shop.name }}</h1>
+                <p class="text-base font-normal text-secondary">Created {{ shop.created_at.strftime('%B %d, %Y') }}</p>
+            </div>
+            <form method="POST" action="{{ url_for('shop.delete', shop_id=shop.id) }}"
+                onsubmit="return confirm('Are you sure you want to delete this shop? This action cannot be undone.');">
+                <button type="submit"
+                    class="bg-status-red/20 hover:bg-status-red/30 text-status-red font-medium rounded-lg px-5 py-2.5 transition-colors flex items-center gap-2 ring-1 ring-inset ring-status-red/30">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16">
+                        </path>
+                    </svg>
+                    Delete Shop
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Section Navigation -->
+    <div class="mb-8 border-b border-subtle">
+        <nav class="flex gap-8">
+            <a href="{{ url_for('shop.dashboard', shop_id=shop.id) }}"
+                class="pb-4 px-1 border-b-2 font-medium text-sm transition-colors
+                      {% if selectedSection == 'dashboard' %}border-accent text-accent{% else %}border-transparent text-secondary hover:text-primary hover:border-subtle{% endif %}">
+                <div class="flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6">
+                        </path>
+                    </svg>
+                    Dashboard
+                </div>
+            </a>
+            <a href="{{ url_for('shop.analytics', shop_id=shop.id) }}"
+                class="pb-4 px-1 border-b-2 font-medium text-sm transition-colors
+                      {% if selectedSection == 'analytics' %}border-accent text-accent{% else %}border-transparent text-secondary hover:text-primary hover:border-subtle{% endif %}">
+                <div class="flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z">
+                        </path>
+                    </svg>
+                    Analytics
+                </div>
+            </a>
+            <a href="{{ url_for('shop.rules', shop_id=shop.id) }}"
+                class="pb-4 px-1 border-b-2 font-medium text-sm transition-colors
+                      {% if selectedSection == 'rules' %}border-accent text-accent{% else %}border-transparent text-secondary hover:text-primary hover:border-subtle{% endif %}">
+                <div class="flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01">
+                        </path>
+                    </svg>
+                    Rules
+                </div>
+            </a>
+            <a href="{{ url_for('shop.settings', shop_id=shop.id) }}"
+                class="pb-4 px-1 border-b-2 font-medium text-sm transition-colors
+                      {% if selectedSection == 'settings' %}border-accent text-accent{% else %}border-transparent text-secondary hover:text-primary hover:border-subtle{% endif %}">
+                <div class="flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z">
+                        </path>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                    </svg>
+                    Settings
+                </div>
+            </a>
+        </nav>
+    </div>
+
+    <!-- Rules Content -->
+    <div class="bg-surface border border-subtle rounded-xl p-8">
+        <div class="flex items-center justify-between mb-6">
+            <div>
+                <h2 class="text-xl font-bold text-primary mb-1">Verification Rules</h2>
+                <p class="text-sm text-secondary">Configure rules to validate relay identity requests</p>
+            </div>
+            <button onclick="openRuleModal()"
+                class="bg-accent hover:bg-accent-hover text-primary font-semibold rounded-lg px-5 py-2.5 transition-colors flex items-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                </svg>
+                Add Rule
+            </button>
+        </div>
+
+        <!-- Rules List -->
+        <div id="rules-container" class="space-y-4">
+            <!-- Rules will be dynamically rendered here -->
+        </div>
+
+        <!-- Empty State -->
+        <div id="empty-state" class="text-center py-12">
+            <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-status-blue/20 flex items-center justify-center">
+                <svg class="w-8 h-8 text-status-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01">
+                    </path>
+                </svg>
+            </div>
+            <h3 class="text-lg font-bold text-primary mb-2">No Rules Yet</h3>
+            <p class="text-sm text-secondary mb-6">Create your first verification rule to start validating relay
+                requests</p>
+            <button onclick="openRuleModal()"
+                class="bg-accent hover:bg-accent-hover text-primary font-semibold rounded-lg px-6 py-3 transition-colors inline-flex items-center gap-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                </svg>
+                Create First Rule
+            </button>
+        </div>
+    </div>
+
+    <!-- Create Rule Modal -->
+    <div id="rule-modal"
+        class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-surface border border-subtle rounded-xl p-8 w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-2xl font-bold text-primary">Create Verification Rule</h2>
+                <button onclick="closeRuleModal()" class="text-secondary hover:text-primary transition-colors">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12">
+                        </path>
+                    </svg>
+                </button>
+            </div>
+
+            <form id="rule-form" onsubmit="saveRule(event)" class="space-y-6">
+                <!-- Rule Name -->
+                <div>
+                    <label class="block text-sm font-medium text-primary mb-2">Rule Name</label>
+                    <input type="text" id="rule-name" required
+                        class="w-full bg-background border border-subtle rounded-lg px-4 py-2.5 text-primary placeholder-secondary focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent transition-all"
+                        placeholder="e.g., High Value Purchase Check">
+                </div>
+
+                <!-- Condition Type -->
+                <div>
+                    <label class="block text-sm font-medium text-primary mb-2">Condition Type</label>
+                    <select id="condition-type" onchange="updateOperators()" required
+                        class="w-full bg-background border border-subtle rounded-lg px-4 py-2.5 text-primary focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent transition-all">
+                        <option value="">Select condition type...</option>
+                        <option value="purchase_amount">Purchase Amount</option>
+                        <option value="country">Country</option>
+                        <option value="user_agent">User Agent</option>
+                    </select>
+                </div>
+
+                <!-- Operator -->
+                <div>
+                    <label class="block text-sm font-medium text-primary mb-2">Operator</label>
+                    <select id="operator" required
+                        class="w-full bg-background border border-subtle rounded-lg px-4 py-2.5 text-primary focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent transition-all">
+                        <option value="">Select operator...</option>
+                    </select>
+                </div>
+
+                <!-- Value -->
+                <div>
+                    <label class="block text-sm font-medium text-primary mb-2">Value</label>
+                    <input type="text" id="condition-value" required
+                        class="w-full bg-background border border-subtle rounded-lg px-4 py-2.5 text-primary placeholder-secondary focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent transition-all"
+                        placeholder="Enter value...">
+                    <p id="value-hint" class="mt-2 text-xs text-secondary"></p>
+                </div>
+
+                <!-- Action -->
+                <div>
+                    <label class="block text-sm font-medium text-primary mb-2">Action</label>
+                    <select id="action" required
+                        class="w-full bg-background border border-subtle rounded-lg px-4 py-2.5 text-primary focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent transition-all">
+                        <option value="">Select action...</option>
+                        <option value="deny_access">Deny Access</option>
+                        <option value="force_verify">Force Verify</option>
+                        <option value="optional_verify">Optional Verify</option>
+                        <option value="no_verify">No Verify</option>
+                    </select>
+                </div>
+
+                <!-- Buttons -->
+                <div class="flex gap-3 pt-4">
+                    <button type="button" onclick="closeRuleModal()"
+                        class="flex-1 bg-background text-secondary font-medium rounded-lg px-5 py-2.5 ring-1 ring-inset ring-subtle hover:ring-secondary hover:text-primary transition-all">
+                        Cancel
+                    </button>
+                    <button type="submit"
+                        class="flex-1 bg-accent hover:bg-accent-hover text-primary font-semibold rounded-lg px-5 py-2.5 transition-colors">
+                        Create Rule
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Store rules in memory
+    let rules = [];
+    const shopId = {{ shop.id }};
+
+    // Operator configurations for each condition type
+    const operatorConfig = {
+        purchase_amount: [
+            { value: '<', label: '< (less than)' },
+            { value: '>', label: '> (greater than)' },
+            { value: '=', label: '= (equal to)' },
+            { value: '!=', label: '!= (not equal to)' }
+        ],
+        country: [
+            { value: '=', label: '= (is)' },
+            { value: '!=', label: '!= (is not)' }
+        ],
+        user_agent: [
+            { value: 'contains', label: 'contains' },
+            { value: '=', label: '= (exactly matches)' }
+        ]
+    };
+
+    // Value hints for each condition type
+    const valueHints = {
+        purchase_amount: 'Enter a numeric amount (e.g., 100, 500.50)',
+        country: 'Enter a country code (e.g., US, GB, FR)',
+        user_agent: 'Enter text to match in user agent string'
+    };
+
+    // Action labels for display
+    const actionLabels = {
+        deny_access: 'Deny Access',
+        force_verify: 'Force Verify',
+        optional_verify: 'Optional Verify',
+        no_verify: 'No Verify'
+    };
+
+    // Action colors
+    const actionColors = {
+        deny_access: 'bg-status-red/20 text-status-red',
+        force_verify: 'bg-status-yellow/20 text-status-yellow',
+        optional_verify: 'bg-status-blue/20 text-status-blue',
+        no_verify: 'bg-status-green/20 text-status-green'
+    };
+
+    function openRuleModal() {
+        document.getElementById('rule-modal').classList.remove('hidden');
+        document.getElementById('rule-form').reset();
+        document.getElementById('operator').innerHTML = '<option value="">Select operator...</option>';
+        document.getElementById('value-hint').textContent = '';
+    }
+
+    function closeRuleModal() {
+        document.getElementById('rule-modal').classList.add('hidden');
+    }
+
+    function updateOperators() {
+        const conditionType = document.getElementById('condition-type').value;
+        const operatorSelect = document.getElementById('operator');
+        const valueHint = document.getElementById('value-hint');
+
+        operatorSelect.innerHTML = '<option value="">Select operator...</option>';
+
+        if (conditionType && operatorConfig[conditionType]) {
+            operatorConfig[conditionType].forEach(op => {
+                const option = document.createElement('option');
+                option.value = op.value;
+                option.textContent = op.label;
+                operatorSelect.appendChild(option);
+            });
+
+            valueHint.textContent = valueHints[conditionType] || '';
+        } else {
+            valueHint.textContent = '';
+        }
+    }
+
+    function saveRule(event) {
+        event.preventDefault();
+
+        const rule = {
+            id: Date.now(),
+            name: document.getElementById('rule-name').value,
+            condition_type: document.getElementById('condition-type').value,
+            operator: document.getElementById('operator').value,
+            value: document.getElementById('condition-value').value,
+            action: document.getElementById('action').value
+        };
+
+        rules.push(rule);
+        saveRulesToBackend();
+        renderRules();
+        closeRuleModal();
+    }
+
+    function deleteRule(id) {
+        if (confirm('Are you sure you want to delete this rule?')) {
+            rules = rules.filter(rule => rule.id !== id);
+            saveRulesToBackend();
+            renderRules();
+        }
+    }
+
+    async function saveRulesToBackend() {
+        try {
+            const response = await fetch(`/shop/${shopId}/rules/save`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(rules)
+            });
+
+            const data = await response.json();
+
+            if (!data.success) {
+                console.error('Failed to save rules:', data.error);
+                alert('Failed to save rules: ' + data.error);
+            }
+        } catch (error) {
+            console.error('Error saving rules:', error);
+            alert('Error saving rules. Please try again.');
+        }
+    }
+
+    async function loadRulesFromBackend() {
+        try {
+            const response = await fetch(`/shop/${shopId}/rules/load`);
+            const data = await response.json();
+
+            if (data.success) {
+                rules = data.rules || [];
+                renderRules();
+            } else {
+                console.error('Failed to load rules:', data.error);
+            }
+        } catch (error) {
+            console.error('Error loading rules:', error);
+        }
+    }
+
+    function renderRules() {
+        const container = document.getElementById('rules-container');
+        const emptyState = document.getElementById('empty-state');
+
+        if (rules.length === 0) {
+            container.innerHTML = '';
+            emptyState.classList.remove('hidden');
+            return;
+        }
+
+        emptyState.classList.add('hidden');
+
+        container.innerHTML = rules.map(rule => `
+            <div class="bg-background border border-subtle rounded-lg p-4">
+                <div class="flex items-start justify-between">
+                    <div class="flex-1">
+                        <h3 class="font-semibold text-primary mb-2">${rule.name}</h3>
+                        <div class="flex items-center gap-2 mb-3">
+                            <span class="text-sm text-secondary font-mono">IF</span>
+                            <span class="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium bg-status-purple/20 text-status-purple">
+                                ${rule.condition_type.replace('_', ' ')}
+                            </span>
+                            <span class="text-sm text-secondary font-mono">${rule.operator}</span>
+                            <span class="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium bg-background border border-subtle text-primary">
+                                ${rule.value}
+                            </span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-sm text-secondary font-mono">DO</span>
+                            <span class="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium ${actionColors[rule.action]}">
+                                ${actionLabels[rule.action]}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="flex gap-2 ml-4">
+                        <button onclick="deleteRule(${rule.id})" class="text-secondary hover:text-status-red transition-colors p-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16">
+                                </path>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    // Initialize on page load
+    document.addEventListener('DOMContentLoaded', function () {
+        loadRulesFromBackend();
+    });
+</script>
+{% endblock %}

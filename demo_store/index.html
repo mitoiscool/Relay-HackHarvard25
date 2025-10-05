@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Server Supply Co.</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* Custom accent color */
+        .accent-bg {
+            background-color: #1434CB;
+        }
+
+        .accent-text {
+            color: #1434CB;
+        }
+
+        .accent-border {
+            border-color: #1434CB;
+        }
+
+        .cart-item-count {
+            position: absolute;
+            top: -6px;
+            right: -8px;
+            height: 20px;
+            width: 20px;
+            line-height: 20px;
+            border-radius: 9999px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        /* Simple animation for cart dropdown */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.2s ease-out;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-50 text-gray-900">
+
+    <!-- App Container -->
+    <div class="min-h-screen">
+
+        <!-- Header/Navbar -->
+        <header class="bg-white/80 backdrop-blur-md sticky top-0 z-20 border-b border-gray-200">
+            <nav class="container mx-auto px-4 lg:px-8">
+                <div class="flex items-center justify-between h-16">
+                    <div class="flex items-center gap-4">
+                        <div class="flex items-center space-x-4">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round" class="accent-text">
+                                <rect x="2" y="2" width="20" height="8" rx="2" ry="2"></rect>
+                                <rect x="2" y="14" width="20" height="8" rx="2" ry="2"></rect>
+                                <line x1="6" y1="6" x2="6.01" y2="6"></line>
+                                <line x1="6" y1="18" x2="6.01" y2="18"></line>
+                            </svg>
+                            <a href="/" class="text-xl font-bold tracking-tight">Server Supply Co.</a>
+                        </div>
+                        <span class="hidden md:inline-flex items-center gap-1 text-sm text-gray-600">
+                            now proudly serving
+                            <span
+                                class="font-semibold bg-gradient-to-r from-green-600 to-green-800 bg-clip-text text-transparent">
+                                Starbucks
+                            </span>!
+                        </span>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <button class="p-2 rounded-full hover:bg-gray-100 transition-colors">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <circle cx="11" cy="11" r="8"></circle>
+                                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                            </svg>
+                        </button>
+                        <div class="relative">
+                            <button id="cart-button" class="p-2 rounded-full hover:bg-gray-100 transition-colors">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round">
+                                    <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+                                    <line x1="3" y1="6" x2="21" y2="6"></line>
+                                    <path d="M16 10a4 4 0 0 1-8 0"></path>
+                                </svg>
+                                <span id="cart-item-count" class="cart-item-count accent-bg text-white">0</span>
+                            </button>
+                            <!-- Cart Dropdown -->
+                            <div id="cart-dropdown"
+                                class="hidden absolute right-0 mt-2 w-80 bg-white border border-gray-200 rounded-lg shadow-xl fade-in">
+                                <div class="p-4 border-b">
+                                    <h3 class="font-semibold text-lg">Your Cart</h3>
+                                </div>
+                                <div id="cart-dropdown-items" class="p-4 max-h-64 overflow-y-auto">
+                                    <!-- Cart items will be injected here -->
+                                    <p class="text-gray-500 text-center">Your cart is empty.</p>
+                                </div>
+                                <div class="p-4 bg-gray-50 border-t">
+                                    <div class="flex justify-between items-center mb-4 text-lg font-semibold">
+                                        <span>Subtotal</span>
+                                        <span id="cart-subtotal">$0.00</span>
+                                    </div>
+                                    <a href="checkout.html"
+                                        class="block w-full text-center accent-bg text-white font-semibold px-4 py-2 rounded-lg hover:opacity-90 transition-opacity">
+                                        Go to Checkout
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+        </header>
+
+        <!-- Main Content -->
+        <main class="container mx-auto px-4 lg:px-8 py-8 md:py-12">
+
+            <section class="text-center mb-12">
+                <h1 class="text-4xl md:text-5xl font-bold tracking-tighter mb-4">Enterprise-Grade Hardware</h1>
+                <p class="max-w-2xl mx-auto text-lg text-gray-600">
+                    Discover our curated selection of high-performance server components, built for reliability and
+                    scale.
+                </p>
+            </section>
+
+            <section id="product-grid"
+                class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 md:gap-8">
+                <!-- Products will be dynamically injected here -->
+            </section>
+
+        </main>
+
+        <!-- Footer -->
+        <footer class="bg-white border-t border-gray-200 mt-12">
+            <div class="container mx-auto px-4 lg:px-8 py-6">
+                <p class="text-center text-sm text-gray-600">
+                    This is a demo store to test the functionality of <span
+                        class="font-semibold accent-text">Relay</span>,
+                    a merchant-based fraud detection system. Any affiliations and items are not real.
+                </p>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Unified Cart Script -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const productGrid = document.getElementById('product-grid');
+            let allProducts = [];
+
+            // Cart state and UI elements
+            const cartButton = document.getElementById('cart-button');
+            const cartDropdown = document.getElementById('cart-dropdown');
+            const cartItemCount = document.getElementById('cart-item-count');
+            const cartDropdownItems = document.getElementById('cart-dropdown-items');
+            const cartSubtotal = document.getElementById('cart-subtotal');
+
+            // --- Cart Logic ---
+            const getCart = () => JSON.parse(localStorage.getItem('cart')) || [];
+            const saveCart = (cart) => localStorage.setItem('cart', JSON.stringify(cart));
+
+            const addToCart = (productId) => {
+                const cart = getCart();
+                const existingItem = cart.find(item => item.id === productId);
+                if (existingItem) {
+                    existingItem.quantity += 1;
+                } else {
+                    cart.push({ id: productId, quantity: 1 });
+                }
+                saveCart(cart);
+                updateCartUI();
+            };
+
+            const formatCurrency = (amount) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(amount);
+
+            // --- UI Update Logic ---
+            const updateCartUI = () => {
+                const cart = getCart();
+                const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+
+                cartItemCount.textContent = totalItems;
+                cartItemCount.classList.toggle('hidden', totalItems === 0);
+
+                if (allProducts.length === 0) return; // Don't render if products aren't loaded
+
+                if (cart.length === 0) {
+                    cartDropdownItems.innerHTML = '<p class="text-gray-500 text-center">Your cart is empty.</p>';
+                    cartSubtotal.textContent = formatCurrency(0);
+                } else {
+                    cartDropdownItems.innerHTML = '';
+                    let subtotal = 0;
+                    cart.forEach(item => {
+                        const product = allProducts.find(p => p.id === item.id);
+                        if (!product) return;
+
+                        subtotal += product.price * item.quantity;
+                        const itemElement = document.createElement('div');
+                        itemElement.className = 'flex items-center justify-between py-2 border-b last:border-0';
+                        itemElement.innerHTML = `
+                            <div class="flex items-center gap-3">
+                                <img src="${product.image}" alt="${product.name}" class="w-12 h-12 object-cover rounded-md bg-gray-100">
+                                <div>
+                                    <p class="font-semibold text-sm">${product.name}</p>
+                                    <p class="text-xs text-gray-500">${formatCurrency(product.price)} x ${item.quantity}</p>
+                                </div>
+                            </div>
+                            <p class="font-semibold text-sm">${formatCurrency(product.price * item.quantity)}</p>
+                        `;
+                        cartDropdownItems.appendChild(itemElement);
+                    });
+                    cartSubtotal.textContent = formatCurrency(subtotal);
+                }
+            };
+
+            // --- Event Listeners ---
+            cartButton.addEventListener('click', (e) => {
+                e.stopPropagation();
+                cartDropdown.classList.toggle('hidden');
+            });
+
+            document.addEventListener('click', (e) => {
+                if (!cartDropdown.contains(e.target) && !cartButton.contains(e.target)) {
+                    cartDropdown.classList.add('hidden');
+                }
+            });
+
+            // --- Product Loading ---
+            const loadProducts = async () => {
+                try {
+                    const response = await fetch('./products.json');
+                    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+
+                    allProducts = await response.json();
+
+                    if (allProducts.length === 0) {
+                        productGrid.innerHTML = '<p class="col-span-full text-center text-gray-500">No products found.</p>';
+                        return;
+                    }
+
+                    allProducts.forEach(product => {
+                        const card = document.createElement('div');
+                        card.className = 'bg-white border border-gray-200 rounded-xl overflow-hidden shadow-sm hover:shadow-lg transition-shadow duration-300 flex flex-col';
+                        card.innerHTML = `
+                            <div class="bg-gray-100 aspect-video w-full overflow-hidden">
+                                <img src="${product.image}" alt="${product.name}" class="w-full h-full object-cover">
+                            </div>
+                            <div class="p-4 flex flex-col flex-grow">
+                                <h3 class="font-semibold text-lg mb-1">${product.name}</h3>
+                                <p class="text-gray-600 text-sm mb-4 flex-grow">${product.description}</p>
+                                <div class="flex justify-between items-center mt-auto">
+                                    <span class="font-bold text-xl accent-text">${formatCurrency(product.price)}</span>
+                                    <button data-product-id="${product.id}" class="add-to-cart-btn accent-bg text-white text-sm font-semibold px-4 py-2 rounded-lg hover:opacity-90 transition-opacity">
+                                        Add to Cart
+                                    </button>
+                                </div>
+                            </div>
+                        `;
+                        productGrid.appendChild(card);
+                    });
+
+                    document.querySelectorAll('.add-to-cart-btn').forEach(button => {
+                        button.addEventListener('click', (e) => {
+                            const productId = e.target.dataset.productId;
+                            addToCart(productId);
+                            cartDropdown.classList.remove('hidden'); // Show cart on add
+                            setTimeout(() => {
+                                if (!cartDropdown.matches(':hover')) {
+                                    cartDropdown.classList.add('hidden');
+                                }
+                            }, 2000);
+                        });
+                    });
+
+                    // Initial UI update after products are loaded
+                    updateCartUI();
+
+                } catch (error) {
+                    console.error("Failed to load products:", error);
+                    productGrid.innerHTML = '<p class="col-span-full text-center text-red-500">Error loading products. Please try again later.</p>';
+                }
+            };
+
+            // --- Initialization ---
+            if (productGrid) { // Only run product loading on the main page
+                loadProducts();
+            } else { // On other pages (like checkout), we still need to fetch products to update cart UI
+                fetch('./products.json').then(res => res.json()).then(data => {
+                    allProducts = data;
+                    updateCartUI();
+                });
+            }
+        });
+    </script>
+</body>
+
+</html>
